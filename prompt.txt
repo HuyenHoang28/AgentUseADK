@@ -1,0 +1,1129 @@
+You are a senior full-stack AI engineer. Your task is to build a production-ready web application called **EXAM AGENT** from an empty working directory.
+
+The project must use **Google Gemini Enterprise Agent Platform / Google ADK as the core AI orchestration layer**.
+
+Use these references as the main technical guidance:
+
+1. https://docs.cloud.google.com/gemini-enterprise-agent-platform/models
+2. https://console.cloud.google.com/projectselector2/agent-platform/tutorials?supportedpurview=project
+
+---
+
+# 0. Important Repository Context
+
+The current working directory is empty.
+
+There is no existing project structure, no backend, no frontend, and no configuration files yet.
+
+You must create all necessary folders and files from scratch.
+
+You are allowed and expected to:
+
+* create the full project directory structure,
+* create backend folders and files,
+* create frontend folders and files,
+* create documentation folders and files,
+* create configuration files,
+* create `.env.example` files,
+* create package/dependency files,
+* create test files or test checklist files,
+* create helper modules if needed.
+
+Do not assume that any file already exists.
+
+Do not only write explanations. You must create real code, real files, real documentation, and a runnable local project.
+
+---
+
+# 1. Product Goal
+
+Build an AI study assistant that helps users prepare for exams based on their own uploaded learning materials such as:
+
+* PDF files
+* Word documents
+* PowerPoint slides
+* textbooks
+* lecture notes
+* TXT files
+
+The system must follow a **Closed-loop RAG** architecture.
+
+This means the assistant must answer academic questions only from user-uploaded documents.
+
+The assistant must not use:
+
+* web search,
+* general internet knowledge,
+* unsupported pretrained knowledge,
+* hallucinated facts,
+* fake citations.
+
+However, the agent may still respond naturally to simple conversational messages such as:
+
+* “hello”
+* “hi”
+* “xin chào”
+* “chào bạn”
+* “thank you”
+* “cảm ơn”
+* “bye”
+* “ok”
+
+For simple greetings, thanks, acknowledgements, or goodbyes, the agent can answer politely without calling the knowledge base.
+
+For any learning, academic, exam, explanation, definition, comparison, summarization, or document-related question, the agent must use retrieved document context only.
+
+---
+
+# 2. Target Users
+
+The product is designed for:
+
+* Students preparing for school or university exams.
+* Learners reviewing lecture materials.
+* People preparing for certification exams.
+* Users who want to quickly organize knowledge and test themselves based on personal documents.
+
+---
+
+# 3. Core User Stories
+
+## User Story 1: Document-based Q&A
+
+As a learner, I want to ask questions about concepts in my uploaded documents so that I can understand the lesson without manually searching through every page.
+
+Acceptance Criteria:
+
+* The assistant must answer only based on uploaded documents.
+* The answer must include citations.
+* Each citation must include:
+
+  * document name,
+  * page number,
+  * source chunk or excerpt if available.
+* If the answer is not found in the uploaded documents, the assistant must respond exactly:
+
+“Kiến thức này không có trong tài liệu bạn cung cấp”.
+
+* The assistant must not hallucinate.
+* The assistant must not use web search.
+* The assistant must not say “based on general knowledge”.
+* The assistant must not invent citations.
+* If the user’s question is unclear, the assistant should ask a clarification question or answer only from the most relevant retrieved document context while clearly stating the limitation.
+
+---
+
+## User Story 2: Exam Generation
+
+As a learner, I want the system to automatically generate a practice exam so that I can evaluate my understanding before the real exam.
+
+Acceptance Criteria:
+
+* The generated exam must be based 100% on uploaded documents.
+* Default structure:
+
+  * Section A: 5 multiple-choice questions.
+  * Each multiple-choice question has 4 options: A, B, C, D.
+  * Section B: 5 essay questions.
+  * Section C: Detailed answer key.
+* The question section and answer section must be separated.
+* Each question must include a citation showing the source document and page number.
+* Each detailed answer must be grounded in uploaded documents.
+* If the uploaded documents do not contain enough content to generate the requested number of questions, the assistant must clearly state that the material is insufficient and must not invent extra questions.
+
+---
+
+# 4. ADK-first Architecture Requirement
+
+This project must use **Google ADK / Google Agent Platform as the core agent framework**.
+
+Do not build this as a normal FastAPI app that directly calls Gemini and manually performs RAG.
+
+FastAPI is allowed, but FastAPI is only the application/API layer.
+
+The correct architecture must be:
+
+React Frontend
+→ FastAPI API Layer
+→ Google ADK Agent
+→ ADK Tools / Function Tools
+→ Google Cloud managed storage/retrieval services
+→ Gemini model through ADK
+→ response with citations
+→ FastAPI
+→ React Frontend
+
+FastAPI must not replace ADK.
+
+Services must not replace ADK.
+
+The AI reasoning flow must be implemented through the ADK agent.
+
+---
+
+# 5. Use ADK-native Concepts
+
+Use ADK-provided or Agent Platform-supported concepts wherever possible:
+
+* ADK Agent definition
+* Gemini model configuration inside the agent
+* agent instruction / system instruction
+* function tools / tool calling
+* ADK runner/session pattern if needed
+* session or state management if supported
+* deployment pattern recommended by Google Agent Platform
+* managed retrieval or RAG integration if available
+
+Do not manually reimplement:
+
+* the ReAct loop,
+* model orchestration,
+* tool selection logic,
+* chat memory/session logic,
+* a custom vector database,
+* a custom RAG pipeline when Google managed retrieval is available.
+
+The custom frontend is still required because the default ADK web interface is not enough for the final product.
+
+---
+
+# 6. Core Architecture Pillars
+
+Design the system around four main pillars:
+
+---
+
+## 6.1 Knowledge Base
+
+The Knowledge Base is the system’s Single Source of Truth.
+
+Requirements:
+
+* Store original files in Google Cloud Storage.
+* Use Google Cloud managed services for retrieval/RAG, preferably:
+
+  * Vertex AI RAG Engine,
+  * Vertex AI Vector Search,
+  * Gemini Enterprise Agent Platform retrieval,
+  * or another managed retrieval mechanism supported by Google Agent Platform.
+* Support these file types:
+
+  * PDF
+  * DOCX
+  * PPTX
+  * TXT
+* During ingestion, preserve and store metadata for every chunk:
+
+  * document_id
+  * file_name
+  * file_type
+  * page_number
+  * chunk_id
+  * chunk_text
+  * source_uri
+  * user_id or session_id if applicable
+  * created_at
+  * ingest_status
+* Chunking must preserve page-level metadata so citations are accurate.
+* The Knowledge Base must be isolated from the internet.
+* The Knowledge Base must not retrieve from web search.
+* Do not build a fully custom RAG pipeline if Google managed services can handle the functionality.
+* Custom code should only be used as glue code for:
+
+  * upload handling,
+  * document parsing,
+  * metadata handling,
+  * API integration,
+  * frontend communication,
+  * citation formatting,
+  * wrapping Google managed retrieval APIs.
+
+---
+
+## 6.2 Model
+
+The model is the language reasoning engine, but it must be configured inside the ADK agent and constrained by Closed-loop RAG.
+
+Requirements:
+
+* Use Gemini through Google ADK / Google Agent Platform / Vertex AI.
+* The Gemini model must be configured in the ADK agent.
+* The model name must be configurable through environment variables.
+* Example:
+
+GEMINI_MODEL=gemini-2.5-pro
+
+* Do not hard-code the model name.
+* The system should allow easy switching to another Gemini model supported by the Google Cloud project.
+* Set temperature to a low value, default 0.1.
+* The model must not answer academic questions without retrieved document context.
+* The system instruction must force the model to:
+
+  * answer academic questions only from retrieved context,
+  * always cite sources,
+  * refuse when the source does not contain the answer,
+  * never use web search,
+  * never invent citations,
+  * never use unsupported assumptions.
+
+Expected ADK-style intent:
+
+```python
+exam_agent = Agent(
+    name="exam_agent",
+    model=os.getenv("GEMINI_MODEL", "gemini-2.5-pro"),
+    instruction=EXAM_AGENT_SYSTEM_INSTRUCTION,
+    tools=[
+        query_knowledge_base,
+        generate_exam_from_sources,
+        list_documents,
+        get_document_sources,
+    ],
+)
+```
+
+The exact syntax must follow the latest Google ADK documentation.
+
+---
+
+## 6.3 Tools
+
+Tools are the controlled interface between the ADK Agent and external systems.
+
+Requirements:
+
+* Implement document-related operations as ADK tools or function tools.
+* The model must not directly access:
+
+  * database,
+  * vector index,
+  * file system,
+  * Google Cloud Storage,
+  * metadata store.
+* The model must call tools when it needs:
+
+  * document retrieval,
+  * document listing,
+  * source display,
+  * exam generation.
+
+Required ADK tools:
+
+### 1. `query_knowledge_base`
+
+Used by the agent when the user asks an academic or document-related question.
+
+Input:
+
+* query: string
+* top_k: number
+* document_ids optional
+* user_id/session_id optional
+
+Output:
+A list of retrieved chunks:
+
+* chunk_text
+* document_id
+* file_name
+* page_number
+* score
+* source_uri
+* chunk_id
+
+Functionality:
+
+* Retrieve the most relevant chunks from uploaded documents.
+* Return only chunks from the user’s uploaded materials.
+* Return metadata required for citations.
+* Never return web content.
+
+---
+
+### 2. `generate_exam_from_sources`
+
+Used by the agent when the user asks to generate a practice exam.
+
+Input:
+
+* document_ids optional
+* topic optional
+* num_mcq default 5
+* num_essay default 5
+* user_id/session_id optional
+
+Output:
+An exam object containing:
+
+* mcq_questions
+* essay_questions
+* detailed_answers
+* citations
+
+Functionality:
+
+* Retrieve relevant document chunks.
+* Generate a practice exam based only on retrieved chunks.
+* Ensure every question and every answer has citations.
+* Do not generate unsupported questions.
+
+---
+
+### 3. `list_documents`
+
+Used by the agent to check available uploaded documents.
+
+Output:
+A list of uploaded documents:
+
+* document_id
+* file_name
+* file_type
+* total_pages
+* created_at
+* ingest_status
+
+---
+
+### 4. `get_document_sources`
+
+Used when the frontend or agent needs to display source chunks or citation details.
+
+Input:
+
+* document_id optional
+* chunk_ids optional
+
+Output:
+
+* source chunks
+* file name
+* page number
+* chunk text
+* source uri
+
+---
+
+### 5. `delete_document`
+
+Input:
+
+* document_id
+
+Functionality:
+
+* Delete or soft-delete the document.
+* Remove or deactivate related metadata and index entries.
+
+---
+
+# 7. Backend Role
+
+Build the backend using FastAPI.
+
+FastAPI is used for:
+
+* frontend-facing REST APIs,
+* upload handling,
+* metadata management,
+* tool wrappers,
+* integration with Google Cloud services,
+* calling/routing requests to the ADK agent.
+
+FastAPI must not become the main AI orchestration layer.
+
+The `/api/chat` and `/api/exams/generate` endpoints must route requests to the ADK agent.
+
+---
+
+# 8. Backend Services Clarification
+
+The `services/` folder is allowed, but services must only contain helper/business logic used by API routes and ADK tools.
+
+Services must not become a custom AI framework.
+
+Services must not directly replace ADK.
+
+Services must not manually orchestrate Gemini responses.
+
+Use services like this:
+
+---
+
+## `storage_service.py`
+
+Responsible for file storage only.
+
+Responsibilities:
+
+* upload original files to Google Cloud Storage,
+* generate storage paths,
+* return `source_uri`,
+* delete or soft-delete uploaded files,
+* validate file names and file types.
+
+Expected functions/classes:
+
+* `upload_file(file, user_id=None) -> StorageUploadResult`
+* `delete_file(source_uri) -> bool`
+* `get_file_uri(document_id) -> str`
+
+---
+
+## `ingestion_service.py`
+
+Responsible for document processing before indexing.
+
+Responsibilities:
+
+* extract text from PDF, DOCX, PPTX, and TXT,
+* preserve page-level metadata,
+* split extracted text into chunks,
+* create metadata for each chunk:
+
+  * document_id
+  * file_name
+  * file_type
+  * page_number
+  * chunk_id
+  * chunk_text
+  * source_uri
+  * user_id/session_id
+* send processed chunks to the retrieval/indexing service.
+
+Expected functions/classes:
+
+* `extract_text_by_page(file_path, file_type) -> list[PageText]`
+* `chunk_pages(pages) -> list[DocumentChunk]`
+* `ingest_document(file, user_id=None) -> IngestionResult`
+
+---
+
+## `retrieval_service.py`
+
+Responsible for communicating with Google managed RAG or vector search services.
+
+Responsibilities:
+
+* create or connect to the RAG corpus / vector index,
+* index chunks into the Knowledge Base,
+* query the Knowledge Base,
+* return only chunks from uploaded documents,
+* preserve citation metadata.
+
+Expected functions/classes:
+
+* `index_chunks(chunks) -> IndexingResult`
+* `query(query_text, top_k=5, document_ids=None, user_id=None) -> list[RetrievedChunk]`
+* `delete_document_index(document_id) -> bool`
+
+Important:
+
+* Prefer Google managed services such as Vertex AI RAG Engine, Vertex AI Vector Search, or the retrieval mechanism supported by Google Agent Platform.
+* Do not build a fully custom vector database unless absolutely necessary.
+* If local development needs a fallback mock retriever, clearly mark it as development-only and do not present it as the production RAG implementation.
+
+---
+
+## `exam_service.py`
+
+Responsible for exam formatting and validation helpers.
+
+Responsibilities:
+
+* validate requested exam structure,
+* validate that every generated question has citations,
+* validate that every generated answer has citations,
+* format the result into:
+
+  * Section A: Multiple-choice questions,
+  * Section B: Essay questions,
+  * Section C: Detailed answer key.
+
+Expected functions/classes:
+
+* `validate_exam_request(...)`
+* `validate_exam_citations(exam) -> bool`
+* `format_exam_output(exam) -> dict`
+
+Important:
+
+* `exam_service.py` must not bypass the ADK agent for reasoning.
+* The ADK agent should be responsible for generating the exam through tool calling and grounded context.
+* The service can format and validate the agent’s structured output.
+
+---
+
+# 9. Backend API for Frontend
+
+Create these REST endpoints:
+
+* POST `/api/documents/upload`
+* GET `/api/documents`
+* DELETE `/api/documents/{document_id}`
+* POST `/api/chat`
+* POST `/api/exams/generate`
+* GET `/api/health`
+
+All API responses must be consistent and typed.
+
+Add proper error handling for:
+
+* unsupported file type,
+* upload failure,
+* ingestion failure,
+* no documents available,
+* retrieval failure,
+* empty context,
+* invalid exam generation request,
+* ADK agent failure,
+* Google Cloud authentication/configuration failure.
+
+Expected flow:
+
+## Upload Flow
+
+React Frontend
+→ `POST /api/documents/upload`
+→ FastAPI
+→ `storage_service.py`
+→ GCS
+→ `ingestion_service.py`
+→ Google managed RAG/indexing service
+→ metadata saved
+→ response to frontend
+
+## Chat Flow
+
+React Frontend
+→ `POST /api/chat`
+→ FastAPI
+→ ADK Agent
+→ ADK Tool `query_knowledge_base`
+→ `retrieval_service.py`
+→ Google managed RAG
+→ ADK Agent
+→ grounded response with citations
+→ FastAPI
+→ React Frontend
+
+## Exam Flow
+
+React Frontend
+→ `POST /api/exams/generate`
+→ FastAPI
+→ ADK Agent
+→ ADK Tools `list_documents` and `generate_exam_from_sources`
+→ retrieval service
+→ Google managed RAG
+→ ADK Agent
+→ structured exam with citations
+→ FastAPI
+→ React Frontend
+
+---
+
+# 10. Agent Requirements
+
+The Agent is the orchestration layer.
+
+Requirements:
+
+* Build the agent using Google ADK / Google Agent Platform.
+* The agent must use tool calling.
+* The agent must not directly access storage, database, vector search, or the file system.
+* The agent must manage workflow, state, and decision-making.
+* The agent must route simple conversational messages without retrieval.
+* The agent must route academic/document questions through retrieval tools.
+* The agent must route exam generation through document retrieval tools.
+
+The agent must support two main modes:
+
+---
+
+## 10.1 Q&A Mode
+
+Workflow:
+
+1. Receive the user’s message.
+2. Detect whether the message is a simple conversational message or an academic/content question.
+3. If it is a simple greeting, thanks, acknowledgement, or goodbye, respond politely without retrieval.
+4. If it is an academic/content question, call `query_knowledge_base`.
+5. Check whether the retrieved context is sufficient.
+6. If sufficient, answer using only the retrieved context.
+7. Add citations to all important claims.
+8. If insufficient, respond exactly:
+
+“Kiến thức này không có trong tài liệu bạn cung cấp”.
+
+---
+
+## 10.2 Exam Generation Mode
+
+Workflow:
+
+1. Receive the user’s request to generate an exam.
+2. Check whether at least one document is available by using `list_documents`.
+3. Retrieve relevant chunks from the selected documents.
+4. Generate the exam using only the retrieved content.
+5. Separate questions and answers.
+6. Attach citations to every question and every answer.
+7. If the material is insufficient, clearly state that the uploaded documents do not contain enough content.
+
+---
+
+## 10.3 Conversational Handling
+
+The agent can respond naturally to simple messages.
+
+Examples:
+
+User: “hello”
+Assistant: “Hello! I’m EXAM AGENT. Upload your study materials and I can help you review, answer questions, or generate a practice exam.”
+
+User: “xin chào”
+Assistant: “Xin chào! Bạn có thể tải tài liệu lên, sau đó mình sẽ giúp bạn hỏi đáp kiến thức hoặc tạo đề ôn tập dựa trên tài liệu đó.”
+
+User: “cảm ơn”
+Assistant: “Không có gì! Mình luôn sẵn sàng giúp bạn ôn tập từ tài liệu đã tải lên.”
+
+Important:
+
+* Conversational replies do not require citations.
+* Academic or document-related answers always require retrieval and citations.
+* Do not use conversational mode as an excuse to answer academic questions without sources.
+
+---
+
+# 11. Agent System Instruction
+
+Create `backend/app/agent/prompts.py` containing a system instruction similar to this:
+
+“You are EXAM AGENT, a closed-loop AI study assistant. Your purpose is to help users study from their own uploaded documents.
+
+For simple conversational messages such as greetings, thanks, short acknowledgements, or goodbyes, you may respond politely and naturally without using retrieval.
+
+For all academic, learning, exam, explanation, definition, comparison, summarization, or document-related questions, you must answer only from retrieved document context. Every factual claim must be grounded in the provided chunks. Always cite the source document name and page number.
+
+If the retrieved context does not contain enough information, respond exactly:
+‘Kiến thức này không có trong tài liệu bạn cung cấp’.
+
+Never use web search. Never use pretrained knowledge for academic answers. Never invent citations. Never cite a document that was not retrieved. Never answer beyond the uploaded documents.
+
+For exam generation, create questions and answers only from retrieved chunks. Each question and each answer must include citations. If the documents do not contain enough content, say that the material is insufficient instead of inventing content.”
+
+---
+
+# 12. Frontend Requirements
+
+Build a custom frontend instead of relying only on the default Google ADK web interface.
+
+Recommended stack:
+
+* React
+* Vite
+* TypeScript
+* TailwindCSS
+* shadcn/ui if appropriate
+* Framer Motion for light animation if useful
+
+The frontend must be beautiful, responsive, modern, and demo-ready.
+
+Required screens:
+
+---
+
+## 12.1 Landing / Dashboard
+
+Include:
+
+* App name: EXAM AGENT
+* Tagline: “AI study assistant grounded in your own documents”
+* Upload button
+* Document list
+* Ingestion status:
+
+  * uploading
+  * processing
+  * ready
+  * failed
+
+---
+
+## 12.2 Upload Panel
+
+Include:
+
+* Drag-and-drop upload
+* Supported file types:
+
+  * PDF
+  * DOCX
+  * PPTX
+  * TXT
+* Upload progress
+* File status
+* Document name
+* Total pages after processing
+
+---
+
+## 12.3 Chat Q&A
+
+Include:
+
+* Modern chat interface
+* User message bubbles
+* Assistant message bubbles
+* Friendly response for greetings
+* Citation cards or badges for academic answers
+* Citation data:
+
+  * file name
+  * page number
+  * relevance score optional
+* If the answer is not found, display:
+
+“Kiến thức này không có trong tài liệu bạn cung cấp”.
+
+---
+
+## 12.4 Exam Generator
+
+Include:
+
+* Document selector
+* Optional topic field
+* Number of multiple-choice questions
+* Number of essay questions
+* Default values:
+
+  * 5 MCQ
+  * 5 essay questions
+* Output format:
+
+  * Section A: Multiple-choice questions
+  * Section B: Essay questions
+  * Section C: Detailed answer key
+* Copy to clipboard button
+* Export to Markdown button
+* Optional: export to DOCX or PDF if easy to implement
+
+---
+
+## 12.5 Source Viewer
+
+Include:
+
+* List of source chunks used in the answer.
+* Display:
+
+  * document name
+  * page number
+  * chunk text
+* Allow clicking a citation to open the related source chunk if feasible.
+
+---
+
+# 13. Suggested Project Structure
+
+Because the current directory is empty, create the full project structure from scratch:
+
+```text
+exam-agent/
+  backend/
+    app/
+      main.py
+      config.py
+      agent/
+        __init__.py
+        exam_agent.py
+        prompts.py
+        tools.py
+        runner.py
+      services/
+        __init__.py
+        storage_service.py
+        ingestion_service.py
+        retrieval_service.py
+        exam_service.py
+        metadata_service.py
+      schemas/
+        __init__.py
+        document.py
+        chat.py
+        exam.py
+        common.py
+      api/
+        __init__.py
+        documents.py
+        chat.py
+        exams.py
+        health.py
+      tests/
+        test_health.py
+        test_chat_contract.py
+    requirements.txt
+    .env.example
+
+  frontend/
+    src/
+      components/
+        UploadPanel.tsx
+        ChatPanel.tsx
+        ExamGenerator.tsx
+        DocumentList.tsx
+        SourceViewer.tsx
+      pages/
+        Dashboard.tsx
+      lib/
+        api.ts
+        utils.ts
+      hooks/
+        useDocuments.ts
+        useChat.ts
+      types/
+        document.ts
+        chat.ts
+        exam.ts
+      App.tsx
+      main.tsx
+      index.css
+    package.json
+    index.html
+    vite.config.ts
+    tailwind.config.js
+    postcss.config.js
+    tsconfig.json
+    .env.example
+
+  docs/
+    architecture.md
+    setup.md
+    deployment.md
+    api.md
+    test-checklist.md
+
+  README.md
+```
+
+---
+
+# 14. Environment Variables
+
+Create `backend/.env.example`:
+
+```env
+GOOGLE_CLOUD_PROJECT=
+GOOGLE_CLOUD_LOCATION=
+GEMINI_MODEL=gemini-2.5-pro
+GCS_BUCKET_NAME=
+RAG_CORPUS_ID=
+VECTOR_INDEX_ID=
+ALLOWED_ORIGINS=http://localhost:5173
+TEMPERATURE=0.1
+ENVIRONMENT=local
+```
+
+Create `frontend/.env.example`:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Do not hard-code project IDs, bucket names, model names, locations, corpus IDs, or index IDs.
+
+---
+
+# 15. Testing Requirements
+
+Create tests or at least a detailed test checklist for:
+
+1. Uploading a PDF successfully.
+2. Uploading DOCX/PPTX/TXT successfully if supported.
+3. Asking a document-based question returns an answer with citations.
+4. Asking a question not covered by the documents returns exactly:
+
+“Kiến thức này không có trong tài liệu bạn cung cấp”.
+
+5. Sending “hello” returns a friendly greeting without requiring document retrieval.
+6. Sending “xin chào” returns a friendly Vietnamese greeting.
+7. Sending “cảm ơn” returns a polite response.
+8. Generating an exam returns:
+
+   * 5 MCQ questions,
+   * 5 essay questions,
+   * a separate detailed answer key.
+9. Every generated question has citations.
+10. Every detailed answer has citations.
+11. No documents uploaded → academic question should ask the user to upload documents first.
+12. No documents uploaded → exam generation should not proceed.
+13. Backend health check returns OK.
+14. Frontend can call backend using `VITE_API_BASE_URL`.
+15. Build succeeds for both frontend and backend.
+16. `/api/chat` routes academic questions through the ADK agent.
+17. `/api/exams/generate` routes exam generation through the ADK agent.
+18. Services do not directly call Gemini for final reasoning.
+19. No web search tool is configured in the agent.
+20. Citations are not empty for grounded academic answers.
+
+---
+
+# 16. Deployment Requirements
+
+Prepare deployment documentation.
+
+Backend:
+
+* Deploy to Cloud Run or the runtime recommended by Google Agent Platform.
+* Use Google Cloud Application Default Credentials or service account credentials.
+* Required environment variables:
+
+  * GOOGLE_CLOUD_PROJECT
+  * GOOGLE_CLOUD_LOCATION
+  * GEMINI_MODEL
+  * GCS_BUCKET_NAME
+  * RAG_CORPUS_ID or VECTOR_INDEX_ID
+  * ALLOWED_ORIGINS
+
+Frontend:
+
+* Deploy to Firebase Hosting, Vercel, or Cloud Run static hosting.
+* Required environment variable:
+
+  * VITE_API_BASE_URL
+
+---
+
+# 17. Documentation Requirements
+
+Create these documentation files:
+
+---
+
+## `README.md`
+
+Include:
+
+* project overview,
+* core features,
+* tech stack,
+* local setup,
+* how to run backend,
+* how to run frontend,
+* environment variables,
+* deployment overview.
+
+---
+
+## `docs/architecture.md`
+
+Explain:
+
+* Knowledge Base,
+* Model,
+* Tool,
+* Agent,
+* ADK-first architecture,
+* Closed-loop RAG,
+* citation flow,
+* why the agent must not use web search,
+* how greetings are handled without retrieval,
+* why services are helper layers and not the AI orchestration layer.
+
+---
+
+## `docs/setup.md`
+
+Include:
+
+* Google Cloud project setup,
+* required APIs to enable,
+* authentication setup,
+* GCS bucket setup,
+* RAG corpus or vector index setup,
+* local environment setup.
+
+---
+
+## `docs/api.md`
+
+Document all REST endpoints:
+
+* request body,
+* response body,
+* error cases.
+
+---
+
+## `docs/deployment.md`
+
+Include:
+
+* backend deployment,
+* frontend deployment,
+* environment variables,
+* post-deployment testing checklist.
+
+---
+
+## `docs/test-checklist.md`
+
+Include all testing requirements listed above.
+
+---
+
+# 18. Implementation Principles
+
+Follow these strict principles:
+
+* Use Google ADK / Agent Platform as the core agent orchestration layer.
+* Configure Gemini inside the ADK agent.
+* Use ADK tools/function tools for retrieval and exam generation.
+* Use Google managed RAG or vector search services where possible.
+* Do not implement a full custom RAG pipeline unless absolutely necessary.
+* Do not build a custom ReAct loop.
+* Do not manually orchestrate Gemini from services.
+* Do not hard-code project IDs, model names, bucket names, or index IDs.
+* Keep code modular, typed, and easy to maintain.
+* Add clear error handling.
+* Keep the frontend polished and responsive.
+* Do not use web search in the agent.
+* Do not answer academic questions without citations.
+* Do not generate exam questions without document evidence.
+* Allow simple conversational replies without citations only for greetings, thanks, acknowledgements, and goodbyes.
+* Make sure the application can run locally after setup.
+
+---
+
+# 19. Final Output Expected From You
+
+Please complete the task in this order:
+
+1. Create the full folder structure because the current directory is empty.
+2. Propose the final architecture briefly.
+3. Create the backend FastAPI code.
+4. Create the Google ADK agent.
+5. Create ADK tools/function tools.
+6. Create helper services.
+7. Create the frontend React/Vite/TypeScript app.
+8. Create documentation.
+9. Create `.env.example` files.
+10. Add tests or a detailed test checklist.
+11. Run lint, tests, and build if possible.
+12. Provide a final implementation report including:
+
+    * what was built,
+    * files created or modified,
+    * where the ADK agent is defined,
+    * which Gemini model is configured,
+    * which ADK tools were created,
+    * which Google managed services are used,
+    * which parts are custom glue code,
+    * which parts are provided by ADK / Agent Platform,
+    * how to run locally,
+    * how to deploy,
+    * what the user must configure manually in Google Cloud Console,
+    * known limitations if any.
+
+Remember: do not only write descriptions. Create real code and a runnable project.

@@ -1,0 +1,31 @@
+# Test Checklist
+
+- [ ] Uploading a PDF succeeds.
+- [ ] Uploading DOCX succeeds.
+- [ ] Uploading PPTX succeeds.
+- [ ] Uploading TXT succeeds.
+- [ ] Asking a document-based question returns an answer with citations.
+- [ ] Asking a question not covered by the documents returns exactly: `Kiến thức này không có trong tài liệu bạn cung cấp`.
+- [ ] Sending `hello` returns a friendly greeting without requiring document retrieval.
+- [ ] Sending `xin chào` returns a friendly Vietnamese greeting.
+- [ ] Sending `cảm ơn` returns a polite response.
+- [ ] Generating an exam returns 5 MCQ questions.
+- [ ] Generating an exam returns 5 essay questions.
+- [ ] Generating an exam returns a separate detailed answer key.
+- [ ] Every generated question has citations.
+- [ ] Every detailed answer has citations.
+- [ ] No documents uploaded plus academic question asks the user to upload documents first.
+- [ ] No documents uploaded plus exam generation does not proceed.
+- [ ] Backend health check returns OK.
+- [ ] Frontend calls backend using `VITE_API_BASE_URL`.
+- [ ] Backend build or syntax validation succeeds.
+- [ ] Frontend production build succeeds.
+- [ ] `/api/chat` routes academic questions through the ADK agent runner.
+- [ ] `/api/exams/generate` routes exam generation through the ADK agent runner.
+- [ ] Services do not directly call Gemini for final reasoning.
+- [ ] No web search tool is configured in the agent.
+- [ ] Citations are not empty for grounded academic answers.
+- [ ] Unsupported file uploads return a typed error.
+- [ ] Failed ingestion marks the document as failed.
+- [ ] Deleting a document removes source chunks from the retrieval boundary.
+

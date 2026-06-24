@@ -1,0 +1,83 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --color-background: oklch(0.985 0.008 96);
+  --color-foreground: oklch(0.18 0.026 71);
+  --color-card: oklch(0.998 0.004 96);
+  --color-card-foreground: oklch(0.18 0.026 71);
+  --color-muted: oklch(0.93 0.014 93);
+  --color-muted-foreground: oklch(0.43 0.024 72);
+  --color-border: oklch(0.83 0.018 88);
+  --color-input: oklch(0.88 0.018 88);
+  --color-primary: oklch(0.34 0.071 183);
+  --color-primary-foreground: oklch(0.99 0.004 96);
+  --color-secondary: oklch(0.89 0.065 174);
+  --color-secondary-foreground: oklch(0.2 0.042 183);
+  --color-accent: oklch(0.68 0.18 34);
+  --color-accent-foreground: oklch(0.13 0.018 55);
+  --color-destructive: oklch(0.55 0.19 28);
+  --color-destructive-foreground: oklch(0.99 0.004 96);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--color-background);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  background:
+    linear-gradient(90deg, color-mix(in oklch, var(--color-border) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in oklch, var(--color-border) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(135deg, oklch(0.99 0.006 100), oklch(0.955 0.014 151));
+  background-size: 34px 34px, 34px 34px, auto;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  color: var(--color-accent-foreground);
+  background: var(--color-accent);
+}
+
+.paper-noise {
+  position: relative;
+}
+
+.paper-noise::before {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  content: "";
+  opacity: 0.22;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 5px, color-mix(in oklch, var(--color-foreground) 6%, transparent) 5px 6px),
+    repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in oklch, var(--color-primary) 5%, transparent) 11px 12px);
+  mix-blend-mode: multiply;
+}
+
+.source-ribbon {
+  background:
+    linear-gradient(90deg, var(--color-primary), var(--color-accent)),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(255 255 255 / 0.38) 9px 10px);
+  background-blend-mode: overlay;
+}
+
