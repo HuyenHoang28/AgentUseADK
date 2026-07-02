@@ -43,12 +43,12 @@ class IngestionService:
             self.metadata_service.save_document(document)
             return IngestionResult(document=document, chunks_indexed=len(chunks))
         except Exception as exc:
-            self.metadata_service.mark_document_failed(upload.document_id, str(exc))
+            self.metadata_service.mark_document_failed(upload.document_id, str(exc), user_id=upload.user_id)
             raise
 
     def extract_text_by_page(self, file_path: Path, file_type: str) -> list[PageText]:
         if file_type == "txt":
-            text = file_path.read_text(encoding="utf-8", errors="ignore")
+            text = file_path.read_text(encoding="utf-8-sig", errors="ignore").lstrip("\ufeff")
             pages = [part.strip() for part in text.split("\f") if part.strip()]
             return [PageText(page_number=index + 1, text=page) for index, page in enumerate(pages or [text])]
 
@@ -125,4 +125,3 @@ class IngestionService:
             with_overlap.append(merged[: max_chars + overlap])
             previous_tail = chunk[-overlap:]
         return with_overlap
-

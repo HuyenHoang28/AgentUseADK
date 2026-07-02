@@ -6,6 +6,7 @@
    - `GOOGLE_CLOUD_PROJECT`
    - `GOOGLE_CLOUD_LOCATION`
    - `GEMINI_MODEL`
+   - `AGENT_MODE=online`
    - `GCS_BUCKET_NAME`
    - `RAG_CORPUS_ID` or `VECTOR_INDEX_ID`
    - `ALLOWED_ORIGINS`
@@ -53,7 +54,7 @@ Set:
 1. `GET /api/health` returns `status=ok`.
 2. Frontend can list documents.
 3. Upload stores originals in GCS.
-4. Retrieval hits the configured Google managed retrieval backend.
+4. Retrieval hits the selected knowledge-base backend (`local-knowledge-base` or a configured managed retrieval connector).
 5. `/api/chat` routes through the ADK agent.
 6. `/api/exams/generate` routes through the ADK agent.
 7. Academic answers include citations.

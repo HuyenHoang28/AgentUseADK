@@ -27,12 +27,14 @@ class MetadataService:
             for item in self._read_json(self.documents_path, [])
         ]
         visible = [doc for doc in documents if doc.ingest_status != DocumentStatus.DELETED]
-        if user_id:
+        if user_id is not None:
             visible = [doc for doc in visible if doc.user_id == user_id]
+        else:
+            visible = [doc for doc in visible if doc.user_id is None]
         return sorted(visible, key=lambda doc: doc.created_at, reverse=True)
 
-    def get_document(self, document_id: str) -> Optional[DocumentResponse]:
-        for document in self.list_documents():
+    def get_document(self, document_id: str, user_id: Optional[str] = None) -> Optional[DocumentResponse]:
+        for document in self.list_documents(user_id=user_id):
             if document.document_id == document_id:
                 return document
         return None
@@ -45,16 +47,16 @@ class MetadataService:
             self._write_json(self.documents_path, documents)
         return document
 
-    def mark_document_failed(self, document_id: str, error_message: str) -> None:
-        document = self.get_document(document_id)
+    def mark_document_failed(self, document_id: str, error_message: str, user_id: Optional[str] = None) -> None:
+        document = self.get_document(document_id, user_id=user_id)
         if not document:
             return
         document.ingest_status = DocumentStatus.FAILED
         document.error_message = error_message
         self.save_document(document)
 
-    def soft_delete_document(self, document_id: str) -> bool:
-        document = self.get_document(document_id)
+    def soft_delete_document(self, document_id: str, user_id: Optional[str] = None) -> bool:
+        document = self.get_document(document_id, user_id=user_id)
         if not document:
             return False
         document.ingest_status = DocumentStatus.DELETED
@@ -82,17 +84,26 @@ class MetadataService:
         if document_ids:
             wanted_documents = set(document_ids)
             chunks = [chunk for chunk in chunks if chunk.document_id in wanted_documents]
-        if user_id:
+        if user_id is not None:
             chunks = [chunk for chunk in chunks if chunk.user_id == user_id]
+        else:
+            chunks = [chunk for chunk in chunks if chunk.user_id is None]
         if chunk_ids:
             wanted_chunks = set(chunk_ids)
             chunks = [chunk for chunk in chunks if chunk.chunk_id in wanted_chunks]
         return chunks
 
-    def delete_chunks_for_document(self, document_id: str) -> int:
+    def delete_chunks_for_document(self, document_id: str, user_id: Optional[str] = None) -> int:
         with self._lock:
             existing = self._read_json(self.chunks_path, [])
-            remaining = [item for item in existing if item["documentId"] != document_id]
+            remaining = [
+                item
+                for item in existing
+                if not (
+                    item["documentId"] == document_id
+                    and (user_id is None or item.get("userId") == user_id)
+                )
+            ]
             removed = len(existing) - len(remaining)
             self._write_json(self.chunks_path, remaining)
         return removed
@@ -107,4 +118,3 @@ class MetadataService:
 
     def _write_json(self, path: Path, data: list[dict]) -> None:
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-

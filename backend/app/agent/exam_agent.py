@@ -1,6 +1,6 @@
 from app.agent.prompts import EXAM_AGENT_SYSTEM_INSTRUCTION
 from app.agent.tools import ADK_TOOLS
-from app.config import get_settings
+from app.config import configure_google_runtime_environment, get_settings
 
 try:
     from google.adk.agents import Agent
@@ -18,6 +18,7 @@ def build_exam_agent():
         return None
 
     settings = get_settings()
+    configure_google_runtime_environment(settings)
     kwargs = {
         "name": "exam_agent",
         "model": settings.gemini_model,
@@ -43,4 +44,3 @@ def build_exam_agent():
 
 
 root_agent = build_exam_agent()
-

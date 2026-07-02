@@ -25,7 +25,7 @@ Errors use:
 
 ## GET `/api/health`
 
-Returns backend status, environment, configured Gemini model, retrieval backend, and whether managed retrieval config exists.
+Returns backend status, environment, configured Gemini model, requested `agentMode`, active `activeAgentMode`, Google model configuration status, retrieval backend, local knowledge-base path, and whether managed retrieval config exists.
 
 ## POST `/api/documents/upload`
 

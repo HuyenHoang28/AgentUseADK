@@ -17,6 +17,8 @@
 - [ ] No documents uploaded plus academic question asks the user to upload documents first.
 - [ ] No documents uploaded plus exam generation does not proceed.
 - [ ] Backend health check returns OK.
+- [ ] `AGENT_MODE=auto` without Google config answers from the local knowledge base.
+- [ ] `AGENT_MODE=online` requires Google model config before routed ADK answers.
 - [ ] Frontend calls backend using `VITE_API_BASE_URL`.
 - [ ] Backend build or syntax validation succeeds.
 - [ ] Frontend production build succeeds.

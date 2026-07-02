@@ -16,7 +16,7 @@ EXAM AGENT is a closed-loop AI study assistant grounded in user-uploaded learnin
 
 - Backend: FastAPI, Pydantic v2, Google ADK, optional Google Cloud Storage, managed retrieval boundary for Vertex AI RAG Engine / Vector Search / Agent Platform retrieval.
 - Frontend: React, Vite, TypeScript, Tailwind CSS v4, shadcn-style local primitives, lucide-react.
-- Local development: filesystem storage and a local keyword retriever for upload/API testing only.
+- Local knowledge base: filesystem storage and local chunk retrieval under `LOCAL_DATA_DIR`, used by both offline mode and online ADK tools.
 
 ## Local Setup
 
@@ -40,7 +40,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Open the frontend at `http://localhost:5173`. FastAPI serves OpenAPI at `http://localhost:8000/docs` and `http://localhost:8000/openapi.json`.
+Leave `VITE_API_BASE_URL` empty for local development; Vite proxies `/api` to `http://127.0.0.1:8000`. Open the frontend at `http://localhost:5173`. FastAPI serves OpenAPI at `http://localhost:8000/docs` and `http://localhost:8000/openapi.json`.
 
 ## ADK Agent
 
@@ -56,7 +56,15 @@ ADK tools are defined in `backend/app/agent/tools.py`:
 - `get_document_sources`
 - `delete_document`
 
-For live ADK execution through the FastAPI runner, set `USE_ADK_RUNTIME=true` and configure Google authentication. Without that flag, the API uses a local deterministic fallback while preserving the same service boundaries.
+Runtime flow is controlled by `AGENT_MODE`:
+
+- `auto`: use online ADK/Gemini when Google model config exists, otherwise answer from the local knowledge base.
+- `online`: require Google model config and route through ADK/Gemini.
+- `offline`: never call Google; answer with deterministic local retrieval over uploaded documents.
+
+Both online and offline flows use the local uploaded-document knowledge base in `LOCAL_DATA_DIR`. Online mode uses Gemini for reasoning while ADK tools retrieve local chunks; it does not need Google managed retrieval for laptop-local documents.
+
+For Gemini Developer API, set `GOOGLE_API_KEY` and `GOOGLE_GENAI_USE_VERTEXAI=false`. For Vertex AI, set `GOOGLE_GENAI_USE_VERTEXAI=true` with `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION`.
 
 ## Environment
 
@@ -64,6 +72,8 @@ Backend variables are documented in `backend/.env.example`. Required production 
 
 - `GOOGLE_CLOUD_PROJECT`
 - `GOOGLE_CLOUD_LOCATION`
+- `AGENT_MODE=online`
+- `GOOGLE_API_KEY` or `GOOGLE_GENAI_USE_VERTEXAI=true` with Application Default Credentials
 - `GEMINI_MODEL`
 - `GCS_BUCKET_NAME`
 - `RAG_CORPUS_ID` or `VECTOR_INDEX_ID`
@@ -77,7 +87,21 @@ Frontend:
 
 Deploy the backend to Cloud Run or the Google Agent Platform runtime appropriate for your project. Deploy the frontend to Firebase Hosting, Vercel, or static Cloud Run hosting. See `docs/deployment.md`.
 
-## Current Local Limitation
+## Local Knowledge Base
 
-The local retriever is a development-only keyword fallback so the project runs before Google Cloud resources exist. Production retrieval should be completed inside `RetrievalService` with Vertex AI RAG Engine, Vertex AI Vector Search, or Gemini Enterprise Agent Platform retrieval.
+Uploaded files are stored and chunked locally under `LOCAL_DATA_DIR` by default. This local knowledge base supports the offline flow directly and the online flow through ADK function tools. Managed Google retrieval can still be implemented later inside `RetrievalService`, but it is not required for laptop-local study documents.
 
+  Port hiện đang listen:
+
+  127.0.0.1:8000  backend
+  127.0.0.1:5173  frontend
+
+  Nếu lỗi này xuất hiện lại sau khi restart máy/terminal, chạy backend trước:
+
+  cd backend
+  .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+  rồi chạy frontend:
+
+  cd frontend
+  npm run dev -- --host 127.0.0.1

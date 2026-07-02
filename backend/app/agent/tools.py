@@ -121,18 +121,19 @@ async def get_document_sources(
     }
 
 
-async def delete_document(document_id: str) -> dict:
+async def delete_document(document_id: str, user_id: Optional[str] = None) -> dict:
     """
     Soft-delete a document and remove its indexed chunks.
 
     Args:
         document_id: Uploaded document identifier to delete.
+        user_id: Optional user scope used to keep deletion isolated.
 
     Returns:
         Deletion status for metadata and retrieval index entries.
     """
-    metadata_deleted = get_metadata_service().soft_delete_document(document_id)
-    index_deleted = await get_retrieval_service().delete_document_index(document_id)
+    metadata_deleted = get_metadata_service().soft_delete_document(document_id, user_id=user_id)
+    index_deleted = await get_retrieval_service().delete_document_index(document_id, user_id=user_id)
     return {
         "status": "success" if metadata_deleted and index_deleted else "not_found",
         "document_id": document_id,
@@ -146,4 +147,3 @@ ADK_TOOLS = [
     get_document_sources,
     delete_document,
 ]
-

@@ -12,11 +12,11 @@ TOKEN_RE = re.compile(r"[\w']+", re.UNICODE)
 
 
 class RetrievalService:
-    """Managed retrieval boundary with a development-only local fallback.
+    """Retrieval boundary backed by uploaded local knowledge-base chunks.
 
-    Production should connect this service to Vertex AI RAG Engine, Vertex AI
-    Vector Search, or Gemini Enterprise Agent Platform retrieval. The fallback
-    exists only so local uploads, citations, and API contracts can be tested.
+    The local backend is used for offline operation and for online ADK calls
+    that need to ground Gemini in files stored on this laptop. A managed Google
+    retrieval connector can still be added behind this same service contract.
     """
 
     def __init__(self, settings: Settings, metadata_service: MetadataService):
@@ -71,15 +71,15 @@ class RetrievalService:
             chunk_ids=chunk_ids,
         )
 
-    async def delete_document_index(self, document_id: str) -> bool:
-        self.metadata_service.delete_chunks_for_document(document_id)
+    async def delete_document_index(self, document_id: str, user_id: Optional[str] = None) -> bool:
+        self.metadata_service.delete_chunks_for_document(document_id, user_id=user_id)
         return True
 
     @property
     def backend_name(self) -> str:
         if self.settings.has_managed_retrieval_config and not self.settings.dev_mock_retriever:
             return "google-managed-retrieval"
-        return "local-dev-keyword-retriever"
+        return "local-knowledge-base"
 
     def _tokens(self, value: str) -> Counter[str]:
         return Counter(token.lower() for token in TOKEN_RE.findall(value) if len(token) > 1)
@@ -96,4 +96,3 @@ class RetrievalService:
         weighted = sum(query_tokens[token] * text_tokens[token] for token in overlap)
         norm = math.sqrt(sum(query_tokens.values())) * math.sqrt(sum(text_tokens.values()))
         return round(weighted / max(norm, 1.0), 4)
-

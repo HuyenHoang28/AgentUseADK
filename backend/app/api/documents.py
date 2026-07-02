@@ -1,8 +1,7 @@
-from typing import Optional
-
-from fastapi import APIRouter, File, Form, HTTPException, Path, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Path, UploadFile, status
 
 from app.agent.tools import delete_document
+from app.security import get_request_user_id
 from app.schemas.common import ApiResponse, CamelModel
 from app.schemas.document import DocumentResponse, IngestionResult
 from app.services.factory import get_ingestion_service, get_metadata_service, get_storage_service
@@ -23,7 +22,7 @@ class DocumentListPayload(CamelModel):
 )
 async def upload_document(
     file: UploadFile = File(...),
-    user_id: Optional[str] = Form(default=None),
+    user_id: str = Depends(get_request_user_id),
 ) -> ApiResponse[IngestionResult]:
     try:
         upload = await get_storage_service().upload_file(file, user_id=user_id)
@@ -32,11 +31,11 @@ async def upload_document(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Upload or ingestion failed") from exc
 
 
 @router.get("", response_model=ApiResponse[DocumentListPayload], summary="List uploaded documents")
-async def list_documents(user_id: Optional[str] = None) -> ApiResponse[DocumentListPayload]:
+async def list_documents(user_id: str = Depends(get_request_user_id)) -> ApiResponse[DocumentListPayload]:
     documents = get_metadata_service().list_documents(user_id=user_id)
     return ApiResponse(data=DocumentListPayload(documents=documents))
 
@@ -48,9 +47,9 @@ async def list_documents(user_id: Optional[str] = None) -> ApiResponse[DocumentL
 )
 async def remove_document(
     document_id: str = Path(..., min_length=1),
+    user_id: str = Depends(get_request_user_id),
 ) -> ApiResponse[dict]:
-    result = await delete_document(document_id)
+    result = await delete_document(document_id, user_id=user_id)
     if result["status"] == "not_found":
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
     return ApiResponse(data=result, message="document deleted")
-

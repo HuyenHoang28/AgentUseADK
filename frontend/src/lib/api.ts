@@ -2,7 +2,7 @@ import type { ChatResponse } from "../types/chat";
 import type { DocumentRecord, UploadResult } from "../types/document";
 import type { ExamResponse } from "../types/exam";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() ?? "").replace(/\/$/, "");
 
 type ApiEnvelope<T> = {
   data: T;
@@ -10,10 +10,15 @@ type ApiEnvelope<T> = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: init?.body instanceof FormData ? undefined : { "Content-Type": "application/json" },
-    ...init,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: init?.body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+      ...init,
+    });
+  } catch (err) {
+    throw new Error("Unable to reach the API server. Make sure the backend is running on port 8000.");
+  }
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {

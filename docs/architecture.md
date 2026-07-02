@@ -2,9 +2,10 @@
 
 ## Flow
 
-React Frontend -> FastAPI API Layer -> Google ADK Agent -> ADK Function Tools -> Storage / Retrieval Services -> Google managed retrieval -> Gemini through ADK -> cited response.
+Online: React Frontend -> FastAPI API Layer -> Google ADK Agent -> ADK Function Tools -> local Knowledge Base -> Gemini through ADK -> cited response.
+Offline: React Frontend -> FastAPI API Layer -> local grounded runner -> local Knowledge Base -> cited response.
 
-FastAPI exposes REST contracts and handles uploads. It does not directly call Gemini for final reasoning. The ADK agent is the orchestration layer.
+FastAPI exposes REST contracts and handles uploads. In `AGENT_MODE=online`, ADK/Gemini is the orchestration layer. In `AGENT_MODE=offline`, FastAPI uses the same local retrieval boundary to produce deterministic cited answers without calling Google.
 
 ## Knowledge Base
 
@@ -21,11 +22,11 @@ Uploaded documents are the single source of truth. The backend stores originals 
 - `created_at`
 - `ingest_status`
 
-Local development persists this metadata under `.local_data`. Production should replace the metadata store with a managed database and wire `RetrievalService` to Vertex AI RAG Engine, Vertex AI Vector Search, or the Gemini Enterprise Agent Platform retrieval mechanism.
+By default, the backend persists this metadata under `.local_data` and uses it as the laptop-local knowledge base for both online and offline flows. Production can replace the metadata store with a managed database and can optionally wire `RetrievalService` to Vertex AI RAG Engine, Vertex AI Vector Search, or Gemini Enterprise Agent Platform retrieval.
 
 ## Model
 
-Gemini is configured inside the ADK agent from `GEMINI_MODEL`. The default is `gemini-2.5-pro`; temperature defaults to `0.1`. Model settings must stay environment-driven so projects can switch supported Gemini models without code changes.
+Gemini is configured inside the ADK agent from `GEMINI_MODEL`. The default is `gemini-2.5-pro`; temperature defaults to `0.1`. `AGENT_MODE=online` requires Google model config. `AGENT_MODE=offline` skips Gemini and answers from local retrieved chunks only. Model settings must stay environment-driven so projects can switch supported Gemini models without code changes.
 
 ## Agent
 
@@ -58,11 +59,11 @@ Services are glue and infrastructure boundaries:
 
 - `storage_service.py`: file validation, local/GCS upload, delete.
 - `ingestion_service.py`: text extraction, page-aware chunking, indexing handoff.
-- `retrieval_service.py`: managed retrieval boundary, with local-only fallback.
+- `retrieval_service.py`: retrieval boundary over the local knowledge base, with room for a managed retrieval connector.
 - `metadata_service.py`: local metadata persistence.
 - `exam_service.py`: exam formatting and citation validation helpers.
 
-Services do not replace ADK and do not orchestrate Gemini reasoning.
+Services do not replace ADK in online mode and do not orchestrate Gemini reasoning. Offline mode deliberately bypasses Gemini and formats retrieved local chunks into cited answers.
 
 ## Citation Flow
 
