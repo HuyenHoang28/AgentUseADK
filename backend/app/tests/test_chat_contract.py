@@ -210,3 +210,48 @@ def test_online_mode_requires_google_model_configuration():
     finally:
         for key, value in previous.items():
             setattr(runtime.settings, key, value)
+
+
+def test_offline_chat_refuses_out_of_scope_question_with_weak_token_overlap():
+    client = TestClient(app)
+    runtime = get_agent_runtime()
+    previous = {
+        "agent_mode": runtime.settings.agent_mode,
+        "use_adk_runtime": runtime.settings.use_adk_runtime,
+        "allow_local_agent_fallback": runtime.settings.allow_local_agent_fallback,
+    }
+
+    runtime.settings.agent_mode = "offline"
+    runtime.settings.use_adk_runtime = False
+    runtime.settings.allow_local_agent_fallback = True
+
+    try:
+        user_id = "chat-out-of-scope-user"
+        upload = client.post(
+            "/api/documents/upload",
+            headers={"X-User-Id": user_id},
+            files={
+                "file": (
+                    "phan-tich-thiet-ke.txt",
+                    "Ca sử dụng mô tả tương tác giữa tác nhân và hệ thống. Thiết kế lớp tập trung vào trách nhiệm, thuộc tính và phương thức của lớp.".encode("utf-8"),
+                    "text/plain",
+                )
+            },
+        )
+        assert upload.status_code == 201
+
+        response = client.post(
+            "/api/chat",
+            headers={"X-User-Id": user_id},
+            json={"message": "Messi sinh năm nào?"},
+        )
+
+        assert response.status_code == 200
+        payload = response.json()["data"]
+        assert payload["answer"] == REFUSAL_MESSAGE
+        assert payload["citations"] == []
+        assert payload["routedThroughAdk"] is False
+        assert payload["usedRetrieval"] is True
+    finally:
+        for key, value in previous.items():
+            setattr(runtime.settings, key, value)

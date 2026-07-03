@@ -5,6 +5,7 @@ import { ChatPanel } from "../components/ChatPanel";
 import { DocumentList } from "../components/DocumentList";
 import { ExamGenerator } from "../components/ExamGenerator";
 import { SourceViewer } from "../components/SourceViewer";
+import { StudyTools } from "../components/StudyTools";
 import { UploadPanel } from "../components/UploadPanel";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -113,6 +114,16 @@ export default function Dashboard() {
                   onToggleDocument={toggleDocument}
                   onCitations={setActiveCitations}
                 />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Practice Tools</CardTitle>
+                <CardDescription>Flashcards and adaptive quiz from selected materials.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <StudyTools documents={documents} selectedIds={selectedIds} onCitations={setActiveCitations} />
               </CardContent>
             </Card>
 

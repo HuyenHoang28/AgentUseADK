@@ -6,12 +6,23 @@ from typing import Optional
 
 from app.agent.exam_agent import root_agent
 from app.agent.prompts import REFUSAL_MESSAGE
-from app.agent.tools import generate_exam_from_sources
+from app.agent.tools import (
+    generate_adaptive_quiz_from_sources,
+    generate_exam_from_sources,
+    generate_flashcards_from_sources,
+)
 from app.config import get_settings
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.common import Citation
 from app.schemas.document import RetrievedChunk
-from app.schemas.exam import ExamGenerationRequest, ExamResponse
+from app.schemas.exam import (
+    AdaptiveQuizRequest,
+    AdaptiveQuizResponse,
+    ExamGenerationRequest,
+    ExamResponse,
+    FlashcardGenerationRequest,
+    FlashcardSetResponse,
+)
 from app.services.factory import get_exam_service, get_metadata_service, get_retrieval_service
 
 
@@ -134,20 +145,8 @@ class ExamAgentRuntime:
             f"Topic: {request.topic or 'all available material'}. "
             f"MCQ: {request.num_mcq}. Essay: {request.num_essay}."
         )
-        routed_through_adk = False
-        adk_rate_limited = self._is_adk_quota_blocked()
-        if self._should_use_live_adk() and not adk_rate_limited:
-            try:
-                adk_answer = await self._run_adk(prompt, request.user_id, request.session_id)
-            except AdkRuntimeUnavailable as exc:
-                if not self._is_adk_quota_error(exc):
-                    raise
-                self._remember_adk_quota_delay(exc)
-                adk_answer = None
+        routed_through_adk = await self._try_route_live_adk(prompt, request.user_id, request.session_id)
 
-            if not adk_answer and not self._allows_local_agent_fallback() and not self._is_adk_quota_blocked():
-                raise AdkRuntimeUnavailable("ADK completed without a final text response.")
-            routed_through_adk = bool(adk_answer)
 
         payload = await generate_exam_from_sources(
             document_ids=request.document_ids,
@@ -159,6 +158,58 @@ class ExamAgentRuntime:
         exam = ExamResponse.model_validate(payload)
         exam.routed_through_adk = routed_through_adk
         return exam
+
+    async def generate_flashcards(self, request: FlashcardGenerationRequest) -> FlashcardSetResponse:
+        prompt = (
+            "Create flashcards from uploaded document sources only. "
+            f"Topic: {request.topic or 'all available material'}. "
+            f"Count: {request.count}."
+        )
+        routed_through_adk = await self._try_route_live_adk(prompt, request.user_id, request.session_id)
+        payload = await generate_flashcards_from_sources(
+            document_ids=request.document_ids,
+            topic=request.topic,
+            count=request.count,
+            user_id=request.user_id,
+        )
+        flashcards = FlashcardSetResponse.model_validate(payload)
+        flashcards.routed_through_adk = routed_through_adk
+        return flashcards
+
+    async def generate_adaptive_quiz(self, request: AdaptiveQuizRequest) -> AdaptiveQuizResponse:
+        prompt = (
+            "Create an adaptive quiz from uploaded document sources only. "
+            f"Topic: {request.topic or 'all available material'}. "
+            f"Count: {request.count}. "
+            f"Prior missed source chunks: {len(request.incorrect_chunk_ids)}."
+        )
+        routed_through_adk = await self._try_route_live_adk(prompt, request.user_id, request.session_id)
+        payload = await generate_adaptive_quiz_from_sources(
+            document_ids=request.document_ids,
+            topic=request.topic,
+            count=request.count,
+            incorrect_chunk_ids=request.incorrect_chunk_ids,
+            user_id=request.user_id,
+        )
+        quiz = AdaptiveQuizResponse.model_validate(payload)
+        quiz.routed_through_adk = routed_through_adk
+        return quiz
+
+    async def _try_route_live_adk(self, prompt: str, user_id: Optional[str], session_id: str) -> bool:
+        if not self._should_use_live_adk() or self._is_adk_quota_blocked():
+            return False
+
+        try:
+            adk_answer = await self._run_adk(prompt, user_id, session_id)
+        except AdkRuntimeUnavailable as exc:
+            if not self._is_adk_quota_error(exc):
+                raise
+            self._remember_adk_quota_delay(exc)
+            return False
+
+        if not adk_answer and not self._allows_local_agent_fallback() and not self._is_adk_quota_blocked():
+            raise AdkRuntimeUnavailable("ADK completed without a final text response.")
+        return bool(adk_answer)
 
     async def _run_adk(
         self,

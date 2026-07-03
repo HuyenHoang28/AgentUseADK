@@ -1,0 +1,532 @@
+INFO:     Will watch for changes in these directories: ['D:\\Github\\my_agent\\AgentUseADK\\backend']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [26712] using WatchFiles
+INFO:     Started server process [14268]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\tools\function_tool.py:95: UserWarning: [EXPERIMENTAL] feature FeatureName.JSON_SCHEMA_FOR_FUNC_DECL is enabled.
+  build_function_declaration(
+Node execution failed with exception
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 274, in generate_content_async
+    response = await self.api_client.aio.models.generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 8679, in generate_content
+    return await self._generate_content(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        model=model, contents=contents, config=final_parsed_config
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 7153, in _generate_content
+    response = await self._api_client.async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        'post', path, request_dict, http_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1664, in async_request
+    result = await self._async_request(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        http_request=http_request, http_options=http_options, stream=False
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1597, in _async_request
+    return await self._async_retry(  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._async_request_once, http_request, stream
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1577, in _async_request_once
+    await errors.APIError.raise_for_async_response(client_response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 247, in raise_for_async_response
+    await cls.raise_error_async(status_code, response_json, response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 269, in raise_error_async
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 22.221377417s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 135, in run
+    await self._execute_node(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 255, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 269, in _run_node_loop
+    async for event in agen:
+      self._track_event_in_context(event, ctx)
+      await self._enqueue_event(event, ctx)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_base_node.py", line 217, in run
+    async for item in agen:
+    ...<12 lines>...
+        yield Event(output=validated)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 559, in _run_impl
+    async for event in agen:
+    ...<4 lines>...
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_llm_agent_wrapper.py", line 383, in run_llm_agent_as_node
+    async for event in run_iter:
+    ...<22 lines>...
+          break
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 305, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 515, in _run_async_impl
+    async for event in agen:
+    ...<5 lines>...
+        should_pause = True
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 889, in run_async
+    async for event in agen:
+      last_event = event
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 968, in _run_one_step_async
+    async for llm_response in agen:
+    ...<13 lines>...
+          yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1362, in _call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1340, in _call_llm_with_tracing
+    async for llm_response in agen:
+    ...<18 lines>...
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1423, in _run_and_handle_error
+    async for response in agen:
+      yield response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 408, in _run_and_handle_error
+    raise model_error
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 385, in _run_and_handle_error
+    async for llm_response in agen:
+      tel_ctx.record_llm_response(invocation_context, llm_response)
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 294, in generate_content_async
+    raise _ResourceExhaustedError(ce) from ce
+google.adk.models.google_llm._ResourceExhaustedError: 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 22.221377417s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}
+Root node exam_agent failed.
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 274, in generate_content_async
+    response = await self.api_client.aio.models.generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 8679, in generate_content
+    return await self._generate_content(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        model=model, contents=contents, config=final_parsed_config
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 7153, in _generate_content
+    response = await self._api_client.async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        'post', path, request_dict, http_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1664, in async_request
+    result = await self._async_request(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        http_request=http_request, http_options=http_options, stream=False
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1597, in _async_request
+    return await self._async_retry(  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._async_request_once, http_request, stream
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1577, in _async_request_once
+    await errors.APIError.raise_for_async_response(client_response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 247, in raise_for_async_response
+    await cls.raise_error_async(status_code, response_json, response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 269, in raise_error_async
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 22.221377417s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\runners.py", line 815, in _cleanup_root_task
+    await task
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\runners.py", line 560, in _drive_root_node
+    raise ctx.error
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 135, in run
+    await self._execute_node(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 255, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 269, in _run_node_loop
+    async for event in agen:
+      self._track_event_in_context(event, ctx)
+      await self._enqueue_event(event, ctx)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_base_node.py", line 217, in run
+    async for item in agen:
+    ...<12 lines>...
+        yield Event(output=validated)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 559, in _run_impl
+    async for event in agen:
+    ...<4 lines>...
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_llm_agent_wrapper.py", line 383, in run_llm_agent_as_node
+    async for event in run_iter:
+    ...<22 lines>...
+          break
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 305, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 515, in _run_async_impl
+    async for event in agen:
+    ...<5 lines>...
+        should_pause = True
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 889, in run_async
+    async for event in agen:
+      last_event = event
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 968, in _run_one_step_async
+    async for llm_response in agen:
+    ...<13 lines>...
+          yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1362, in _call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1340, in _call_llm_with_tracing
+    async for llm_response in agen:
+    ...<18 lines>...
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1423, in _run_and_handle_error
+    async for response in agen:
+      yield response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 408, in _run_and_handle_error
+    raise model_error
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 385, in _run_and_handle_error
+    async for llm_response in agen:
+      tel_ctx.record_llm_response(invocation_context, llm_response)
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 294, in generate_content_async
+    raise _ResourceExhaustedError(ce) from ce
+google.adk.models.google_llm._ResourceExhaustedError: 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 22.221377417s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}
+Node execution failed with exception
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 274, in generate_content_async
+    response = await self.api_client.aio.models.generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 8679, in generate_content
+    return await self._generate_content(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        model=model, contents=contents, config=final_parsed_config
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 7153, in _generate_content
+    response = await self._api_client.async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        'post', path, request_dict, http_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1664, in async_request
+    result = await self._async_request(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        http_request=http_request, http_options=http_options, stream=False
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1597, in _async_request
+    return await self._async_retry(  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._async_request_once, http_request, stream
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1577, in _async_request_once
+    await errors.APIError.raise_for_async_response(client_response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 247, in raise_for_async_response
+    await cls.raise_error_async(status_code, response_json, response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 269, in raise_error_async
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 37.60502439s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '37s'}]}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 135, in run
+    await self._execute_node(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 255, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 269, in _run_node_loop
+    async for event in agen:
+      self._track_event_in_context(event, ctx)
+      await self._enqueue_event(event, ctx)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_base_node.py", line 217, in run
+    async for item in agen:
+    ...<12 lines>...
+        yield Event(output=validated)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 559, in _run_impl
+    async for event in agen:
+    ...<4 lines>...
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_llm_agent_wrapper.py", line 383, in run_llm_agent_as_node
+    async for event in run_iter:
+    ...<22 lines>...
+          break
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 305, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 515, in _run_async_impl
+    async for event in agen:
+    ...<5 lines>...
+        should_pause = True
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 889, in run_async
+    async for event in agen:
+      last_event = event
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 968, in _run_one_step_async
+    async for llm_response in agen:
+    ...<13 lines>...
+          yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1362, in _call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1340, in _call_llm_with_tracing
+    async for llm_response in agen:
+    ...<18 lines>...
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1423, in _run_and_handle_error
+    async for response in agen:
+      yield response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 408, in _run_and_handle_error
+    raise model_error
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 385, in _run_and_handle_error
+    async for llm_response in agen:
+      tel_ctx.record_llm_response(invocation_context, llm_response)
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 294, in generate_content_async
+    raise _ResourceExhaustedError(ce) from ce
+google.adk.models.google_llm._ResourceExhaustedError: 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 37.60502439s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '37s'}]}}
+Root node exam_agent failed.
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 274, in generate_content_async
+    response = await self.api_client.aio.models.generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 8679, in generate_content
+    return await self._generate_content(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        model=model, contents=contents, config=final_parsed_config
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\models.py", line 7153, in _generate_content
+    response = await self._api_client.async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        'post', path, request_dict, http_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1664, in async_request
+    result = await self._async_request(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        http_request=http_request, http_options=http_options, stream=False
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1597, in _async_request
+    return await self._async_retry(  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._async_request_once, http_request, stream
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\LAPTOP PC\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 1577, in _async_request_once
+    await errors.APIError.raise_for_async_response(client_response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 247, in raise_for_async_response
+    await cls.raise_error_async(status_code, response_json, response)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\genai\errors.py", line 269, in raise_error_async
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 37.60502439s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '37s'}]}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\runners.py", line 815, in _cleanup_root_task
+    await task
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\runners.py", line 560, in _drive_root_node
+    raise ctx.error
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 135, in run
+    await self._execute_node(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 255, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 269, in _run_node_loop
+    async for event in agen:
+      self._track_event_in_context(event, ctx)
+      await self._enqueue_event(event, ctx)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_base_node.py", line 217, in run
+    async for item in agen:
+    ...<12 lines>...
+        yield Event(output=validated)
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 559, in _run_impl
+    async for event in agen:
+    ...<4 lines>...
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\workflow\_llm_agent_wrapper.py", line 383, in run_llm_agent_as_node
+    async for event in run_iter:
+    ...<22 lines>...
+          break
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 305, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 515, in _run_async_impl
+    async for event in agen:
+    ...<5 lines>...
+        should_pause = True
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 889, in run_async
+    async for event in agen:
+      last_event = event
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 968, in _run_one_step_async
+    async for llm_response in agen:
+    ...<13 lines>...
+          yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1362, in _call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1340, in _call_llm_with_tracing
+    async for llm_response in agen:
+    ...<18 lines>...
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 1423, in _run_and_handle_error
+    async for response in agen:
+      yield response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 408, in _run_and_handle_error
+    raise model_error
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 385, in _run_and_handle_error
+    async for llm_response in agen:
+      tel_ctx.record_llm_response(invocation_context, llm_response)
+      yield llm_response
+  File "D:\Github\my_agent\AgentUseADK\backend\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 294, in generate_content_async
+    raise _ResourceExhaustedError(ce) from ce
+google.adk.models.google_llm._ResourceExhaustedError: 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 37.60502439s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '37s'}]}}

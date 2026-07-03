@@ -124,3 +124,118 @@ def test_generate_exam_keeps_non_quota_adk_errors_visible(monkeypatch):
         runtime._adk_quota_blocked_until = previous.pop("adk_quota_blocked_until")
         for key, value in previous.items():
             setattr(runtime.settings, key, value)
+
+def _set_offline_runtime(runtime):
+    previous = {
+        "agent_mode": runtime.settings.agent_mode,
+        "use_adk_runtime": runtime.settings.use_adk_runtime,
+        "allow_local_agent_fallback": runtime.settings.allow_local_agent_fallback,
+        "adk_quota_blocked_until": runtime._adk_quota_blocked_until,
+    }
+    runtime.settings.agent_mode = "offline"
+    runtime.settings.use_adk_runtime = False
+    runtime.settings.allow_local_agent_fallback = True
+    runtime._adk_quota_blocked_until = 0.0
+    return previous
+
+
+def _restore_runtime(runtime, previous):
+    runtime._adk_quota_blocked_until = previous.pop("adk_quota_blocked_until")
+    for key, value in previous.items():
+        setattr(runtime.settings, key, value)
+
+
+def test_generate_flashcards_returns_cited_cards():
+    client = TestClient(app)
+    runtime = get_agent_runtime()
+    previous = _set_offline_runtime(runtime)
+
+    try:
+        user_id = "flashcards-contract-user"
+        assert _upload_text(client, user_id, "networks-a.txt", "Routers forward packets between computer networks.").status_code == 201
+        assert _upload_text(client, user_id, "networks-b.txt", "Switches connect devices within the same local network.").status_code == 201
+
+        response = client.post(
+            "/api/exams/flashcards",
+            headers={"X-User-Id": user_id},
+            json={"count": 2},
+        )
+
+        assert response.status_code == 200
+        payload = response.json()["data"]
+        assert payload["routedThroughAdk"] is False
+        assert payload["insufficientMaterial"] is False
+        assert len(payload["flashcards"]) == 2
+        assert payload["flashcards"][0]["citations"]
+    finally:
+        _restore_runtime(runtime, previous)
+
+
+def test_generate_adaptive_quiz_prioritizes_incorrect_chunks():
+    client = TestClient(app)
+    runtime = get_agent_runtime()
+    previous = _set_offline_runtime(runtime)
+
+    try:
+        user_id = "adaptive-contract-user"
+        assert _upload_text(client, user_id, "os-a.txt", "A process is a running program with its own address space.").status_code == 201
+        assert _upload_text(client, user_id, "os-b.txt", "A thread is a lightweight unit of execution inside a process.").status_code == 201
+
+        cards = client.post(
+            "/api/exams/flashcards",
+            headers={"X-User-Id": user_id},
+            json={"count": 2},
+        ).json()["data"]["flashcards"]
+        missed_chunk = cards[1]["citations"][0]["chunkId"]
+
+        response = client.post(
+            "/api/exams/adaptive",
+            headers={"X-User-Id": user_id},
+            json={"count": 2, "incorrectChunkIds": [missed_chunk]},
+        )
+
+        assert response.status_code == 200
+        payload = response.json()["data"]
+        assert payload["routedThroughAdk"] is False
+        assert payload["focus"] == "weak_sources"
+        assert len(payload["questions"]) == 2
+        assert payload["questions"][0]["citations"][0]["chunkId"] == missed_chunk
+    finally:
+        _restore_runtime(runtime, previous)
+
+
+def test_export_exam_supports_student_markdown_and_docx():
+    client = TestClient(app)
+    runtime = get_agent_runtime()
+    previous = _set_offline_runtime(runtime)
+
+    try:
+        user_id = "export-contract-user"
+        assert _upload_text(client, user_id, "db-a.txt", "A primary key uniquely identifies each record in a table.").status_code == 201
+        assert _upload_text(client, user_id, "db-b.txt", "A foreign key links records between related tables.").status_code == 201
+
+        exam_response = client.post(
+            "/api/exams/generate",
+            headers={"X-User-Id": user_id},
+            json={"numMcq": 1, "numEssay": 1},
+        )
+        assert exam_response.status_code == 200
+        exam = exam_response.json()["data"]
+
+        markdown = client.post(
+            "/api/exams/export",
+            json={"exam": exam, "format": "markdown", "includeAnswers": False, "includeCitations": False},
+        )
+        assert markdown.status_code == 200
+        assert "Section C" not in markdown.text
+        assert "Citations:" not in markdown.text
+
+        docx = client.post(
+            "/api/exams/export",
+            json={"exam": exam, "format": "docx", "includeAnswers": True, "includeCitations": True},
+        )
+        assert docx.status_code == 200
+        assert docx.headers["content-type"] == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        assert docx.content.startswith(b"PK")
+    finally:
+        _restore_runtime(runtime, previous)

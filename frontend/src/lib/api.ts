@@ -1,6 +1,6 @@
 import type { ChatResponse } from "../types/chat";
 import type { DocumentRecord, UploadResult } from "../types/document";
-import type { ExamResponse } from "../types/exam";
+import type { AdaptiveQuizAttempt, AdaptiveQuizResponse, ExamExportFormat, ExamResponse, FlashcardSetResponse } from "../types/exam";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() ?? "").replace(/\/$/, "");
 
@@ -25,6 +25,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(payload?.message ?? payload?.detail ?? "Request failed");
   }
   return (payload as ApiEnvelope<T>).data;
+}
+
+async function requestBlob(path: string, init?: RequestInit): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...init,
+    });
+  } catch (err) {
+    throw new Error("Unable to reach the API server. Make sure the backend is running on port 8000.");
+  }
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(payload?.message ?? payload?.detail ?? "Request failed");
+  }
+  return response.blob();
 }
 
 export async function listDocuments() {
@@ -66,3 +84,38 @@ export async function generateExam(input: {
   });
 }
 
+export async function generateFlashcards(input: {
+  documentIds: string[];
+  topic?: string;
+  count: number;
+}) {
+  return request<FlashcardSetResponse>("/api/exams/flashcards", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function generateAdaptiveQuiz(input: {
+  documentIds: string[];
+  topic?: string;
+  count: number;
+  incorrectChunkIds?: string[];
+  previousAttempts?: AdaptiveQuizAttempt[];
+}) {
+  return request<AdaptiveQuizResponse>("/api/exams/adaptive", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function exportExamFile(input: {
+  exam: ExamResponse;
+  format: ExamExportFormat;
+  includeAnswers: boolean;
+  includeCitations: boolean;
+}) {
+  return requestBlob("/api/exams/export", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}

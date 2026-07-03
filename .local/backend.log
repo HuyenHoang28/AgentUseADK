@@ -1,0 +1,11 @@
+INFO:     127.0.0.1:62200 - "GET /api/documents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62201 - "GET /api/documents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62205 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58277 - "GET /api/documents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58157 - "GET /api/documents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62057 - "POST /api/chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59151 - "POST /api/chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59854 - "POST /api/chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64268 - "POST /api/exams/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54786 - "POST /api/exams/flashcards HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58834 - "POST /api/exams/adaptive HTTP/1.1" 200 OK
